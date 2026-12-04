@@ -9,6 +9,22 @@ class TestPaxHeader < Minitest::Test
     assert_equal "1749098832.3200000", pax_header.attributes["mtime"]
   end
 
+  def test_size_rejects_values_that_are_not_decimal_integers
+    ["Infinity", "NaN", "abc", "", "1e10", "-5", "+5", " 5", "5 ", "5.0", "0x10"].each do |value|
+      error = assert_raises(Minitar::InvalidTarStream, "size=#{value.inspect}") {
+        Minitar::PaxHeader.new("size" => value).size
+      }
+
+      assert_match(/Invalid PAX size value/, error.message)
+    end
+  end
+
+  def test_size_accepts_decimal_integers
+    assert_equal 0, Minitar::PaxHeader.new("size" => "0").size
+    assert_equal 8614356715, Minitar::PaxHeader.new("size" => "8614356715").size
+    assert_equal 5, Minitar::PaxHeader.new(size: 5).size
+  end
+
   def test_from_stream_without_size_attribute
     pax_content = "28 mtime=1749098832.3200000\n27 path=some/long/path.txt\n"
     pax_header = create_pax_header_from_stream(pax_content)

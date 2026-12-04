@@ -88,8 +88,18 @@ class Minitar::PaxHeader
     @attributes = attributes.transform_keys(&:to_s)
   end
 
-  # The size value from PAX attributes
-  def size = @attributes["size"]&.to_i
+  # The size value from PAX attributes. Raises Minitar::InvalidTarStream if the value is
+  # not a non-negative decimal integer.
+  def size
+    value = @attributes["size"]
+    return if value.nil?
+
+    unless value.to_s.match?(/\A\d+\z/)
+      raise Minitar::InvalidTarStream, "Invalid PAX size value: #{value.to_s.inspect}"
+    end
+
+    value.to_i
+  end
 
   # The path value from PAX attributes
   def path = @attributes["path"]

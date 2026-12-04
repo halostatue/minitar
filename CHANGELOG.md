@@ -43,6 +43,22 @@ or aborting processing with an `InvalidTarStream` exception.
   `libarchive` recover after reporting `one.txt` with 0 bytes and report
   `two.txt` with 3 bytes as expected.
 
+- Minitar handles PAX extended `size` headers much more strictly than
+  previously or than GNU tar or `libarchive`. All of the examples below will
+  now raise `InvalidTarStream` and abort processing.
+
+  | Header             | Previous                                      |
+  | ------------------ | --------------------------------------------- |
+  | `x(size=1e10)`     | truncated to 1 byte                           |
+  | `x(size=Infinity)` | truncated to 0 bytes                          |
+  | `x(size=abc)`      | truncated to 0 bytes                          |
+  | `x(size=-5)`       | truncated to 0 bytes, then `InvalidTarStream` |
+  | `x(size=+5)`       | wrote 5 bytes                                 |
+  | `x(size= 5)`       | wrote 5 bytes                                 |
+  | `x(size=5 )`       | wrote 5 bytes                                 |
+  | `x(size=5.0)`      | wrote 5 bytes                                 |
+  | `x(size=0x10)`     | truncated to 0 bytes                          |
+
 ### Documentation
 
 Adopted a new AI policy document.
