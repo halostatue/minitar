@@ -235,13 +235,19 @@ class Minitar::Reader
 
         # Consecutive extended headers replace one another: only the last one applies to
         # the next entry (matching GNU tar and `bsdtar` / `libarchive`). Global headers
-        # (`g`) are consumed and ignored.
+        # (`g`) are skipped without being read.
         while header.pax_header? || header.global_pax_header?
-          pax_header = Minitar::PaxHeader.from_stream(@io, header)
-          pax_attributes = pax_header.attributes if header.pax_header?
+          if header.global_pax_header?
+            skip_bytes((header.size / 512.0).ceil * 512)
+          else
+            pax_attributes = Minitar::PaxHeader.from_stream(@io, header).attributes
+          end
 
           header = Minitar::PosixHeader.from_stream(@io)
           return if header.empty?
+
+          raise Minitar::InvalidTarStream unless header.valid?
+          raise Minitar::InvalidTarStream if header.size < 0
         end
 
         pax_size = Minitar::PaxHeader.new(pax_attributes).size
@@ -280,6 +286,25 @@ class Minitar::Reader
   def close = nil
 
   private
+
+  # Skips `bytes` bytes of the stream without retaining them, seeking when the stream
+  # supports it and reading in bounded chunks otherwise. Raises Minitar::UnexpectedEOF if
+  # the stream ends before or immediately after the skipped data, since a header must
+  # always follow.
+  def skip_bytes(bytes)
+    if Minitar.seekable?(@io, :seek)
+      try_seek(bytes)
+    else
+      pending = bytes
+      while pending > 0
+        chunk = @io.read([pending, 4096].min)
+        raise Minitar::UnexpectedEOF if chunk.nil? || chunk.empty?
+        pending -= chunk.bytesize
+      end
+    end
+
+    raise Minitar::UnexpectedEOF if @io.eof?
+  end
 
   def try_seek(bytes)
     @io.seek(bytes, IO::SEEK_CUR)
