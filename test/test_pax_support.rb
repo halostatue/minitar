@@ -73,6 +73,21 @@ class TestPaxSupport < Minitest::Test
     assert_earlier_size_discarded build_pax_tar(["10 size=5\n", "11 mtime=1\n"])
   end
 
+  # A PAX size that is not a decimal integer must fail before any entry is yielded; the
+  # old behaviour silently coerced it with String#to_i (Infinity => 0, 1e10 => 1).
+  def test_invalid_pax_size_raises_before_yielding_entry
+    ["Infinity", "NaN", "abc", "", "1e10", "-5"].each do |value|
+      tar_data = build_pax_tar([Minitar::PaxHeader.new("size" => value).to_s], global: false, file_size: 5)
+      seen = []
+
+      assert_raises(Minitar::InvalidTarStream, "size=#{value.inspect}") do
+        Minitar::Reader.open(StringIO.new(tar_data)) { |reader| reader.each { |entry| seen << entry.name } }
+      end
+
+      assert_empty seen, "size=#{value.inspect}"
+    end
+  end
+
   private
 
   def assert_both_entries_read(tar_data)
