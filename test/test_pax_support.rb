@@ -88,7 +88,111 @@ class TestPaxSupport < Minitest::Test
     end
   end
 
+  # The header that follows PAX headers gets the same validation as any other header.
+  def test_invalid_header_after_pax_header_raises_before_yielding_entry
+    pax_prefixes.each do |label, pax_blocks|
+      invalid_magic = build_tar_file_header("evil.txt", "", 0o644, 0).dup.tap { |header|
+        magic = __fields["magic"]
+        header[magic.offset, magic.length] = "bogus\0"
+      }
+
+      assert_invalid_before_yield [pax_blocks, invalid_magic, "\0" * 1024].join, "#{label}: invalid magic"
+    end
+  end
+
+  def test_negative_size_after_pax_header_raises_before_yielding_entry
+    pax_prefixes.each do |label, pax_blocks|
+      assert_invalid_before_yield [pax_blocks, build_negative_size_file_header, "\0" * 1024].join,
+        "#{label}: negative size"
+    end
+  end
+
+  # A global header's body is skipped, not read into memory. On a non-seekable stream it
+  # is read in bounded chunks.
+  def test_global_pax_header_body_is_skipped_in_bounded_reads
+    tar_data = build_large_global_tar(1024 * 1024)
+
+    seekable = Minitar::Reader.open(StringIO.new(tar_data)) { |reader|
+      reader.map { |entry| [entry.name, entry.read] }
+    }
+    assert_equal [["one.txt", "hello"]], seekable
+
+    io = NonSeekableReader.new(tar_data)
+    streamed = Minitar::Reader.open(io) { |reader| reader.map { |entry| [entry.name, entry.read] } }
+    assert_equal [["one.txt", "hello"]], streamed
+    assert_operator io.largest_read, :<=, 4096
+  end
+
+  def test_truncated_global_pax_header_raises_unexpected_eof
+    tar_data = build_large_global_tar(1024 * 1024)[0, 512 + 4096]
+
+    [StringIO.new(tar_data), NonSeekableReader.new(tar_data)].each do |io|
+      assert_raises(Minitar::UnexpectedEOF, io.class.name) do
+        Minitar::Reader.open(io) { |reader| reader.each { nil } }
+      end
+    end
+  end
+
   private
+
+  # Wraps a string as a read-only stream without seek support, recording the largest
+  # single read request.
+  class NonSeekableReader
+    attr_reader :largest_read
+
+    def initialize(data)
+      @io = StringIO.new(data)
+      @largest_read = 0
+    end
+
+    def read(length = nil, *rest)
+      @largest_read = [@largest_read, length.to_i].max
+      @io.read(length, *rest)
+    end
+
+    def eof? = @io.eof?
+  end
+
+  # A global PAX header claiming a `body_size`-byte body (filled with PAX-like records)
+  # followed by one 5-byte file.
+  def build_large_global_tar(body_size)
+    [
+      build_tar_global_pax_header("pax_global_header", "", body_size),
+      "x" * body_size,
+      build_tar_file_header("one.txt", "", 0o644, 5),
+      pad_block("hello"),
+      "\0" * 1024
+    ].join
+  end
+
+  def pax_prefixes
+    mtime = "11 mtime=1\n"
+    global = "18 comment=global\n"
+
+    {
+      "x" => [build_tar_pax_header("PaxHeaders.0/0", "", mtime.bytesize), pad_block(mtime)].join,
+      "g" => [build_tar_global_pax_header("pax_global_header", "", global.bytesize), pad_block(global)].join
+    }
+  end
+
+  # A file header whose size field is the base-256 encoding of -512.
+  def build_negative_size_file_header
+    size = ([0xff] * 10 + [0xfe, 0x00]).pack("C*")
+
+    update_header_checksum(
+      build_raw_header("0", asciiz("evil.txt", 100), asciiz("", 155), size, z(octal(0o644, 7)))
+    )
+  end
+
+  def assert_invalid_before_yield(tar_data, message)
+    seen = []
+
+    assert_raises(Minitar::InvalidTarStream, message) do
+      Minitar::Reader.open(StringIO.new(tar_data)) { |reader| reader.each { |entry| seen << entry.name } }
+    end
+
+    assert_empty seen, message
+  end
 
   def assert_both_entries_read(tar_data)
     entries = Minitar::Reader.open(StringIO.new(tar_data)) { |reader|
