@@ -26,7 +26,7 @@
 # ```
 #
 # The #typeflag is one of several known values. POSIX indicates that "A POSIX-compliant
-# implementation must treat any unrecognized typeflag value as a regular file."
+# implementation must treat any unrecognized `typeflag` value as a regular file."
 class Minitar::PosixHeader
   BLOCK_SIZE = 512
   MAGIC_BYTES = "ustar"

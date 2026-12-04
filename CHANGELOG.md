@@ -18,7 +18,7 @@
 - Security:
 
   - Relative path rejection ignored Windows-like filenames in maliciously
-    crafted tarballs _on Windows itself_. This affects all versions of minitar
+    crafted tarballs _on Windows itself_. This affects all versions of Minitar
     < 1.1.1.
 
     Tar entry names are byte strings following POSIX rules, where `/` is the
@@ -82,7 +82,7 @@
 
   Changes described below are effective 2025-08-04.
 
-  - Contributions to minitar now require a DCO certification.
+  - Contributions to Minitar now require a DCO certification.
 
 ## 1.0.2 / 2024-08-23
 
@@ -141,9 +141,10 @@
 
 ## 0.9 / 2019-09-04
 
-- jtappa added the ability to skip fsync with a new option to `Minitar.unpack`
-  and `Minitar::Input#extract_entry`. Provide `:fsync => false` as the last
-  parameter to enable. Merged from a modified version of PR [#37][pull-37].
+- jtappa added the ability to skip `fsync` with a new option to
+  `Minitar.unpack` and `Minitar::Input#extract_entry`. Provide
+  `:fsync => false` as the last parameter to enable. Merged from a modified
+  version of PR [#37][pull-37].
 
 ## 0.8 / 2019-01-05
 
@@ -190,8 +191,8 @@
 - Fixed issue [#24][issue-24] where streams were being improperly closed
   immediately on open unless there was a block provided.
 
-- Hopefully fixes issue [#23][issue-23] by releasing archive-tar-minitar after
-  minitar-cli is available.
+- Hopefully fixes issue [#23][issue-23] by releasing `archive-tar-minitar`
+  after `minitar-cli` is available.
 
 ## 0.6 / 2017-02-07
 
@@ -263,7 +264,7 @@
   - Fix [#3][issue-03] to make the test timezone resilient.
   - Fix [#4][issue-04] for supporting the reading of tar files with filenames
     in the GNU long filename extension format. Ported from
-    [@atoulme](https://github.com/atoulme)’s fork, originally provided by
+    [@atoulme](https://github.com/atoulme)'s fork, originally provided by
     Curtis Sampson.
   - Fix [#6][issue-06] by making it raise the correct error for a long
     filename with no path components.
@@ -277,8 +278,8 @@
 
 - Development:
 
-  - Modernized minitar tooling around Hoe.
-  - Added travis and coveralls.
+  - Modernized Minitar tooling around Hoe.
+  - Added Travis and coveralls.
 
 ## 0.5.2 / 2008-02-26
 

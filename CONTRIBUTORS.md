@@ -1,9 +1,9 @@
 # Contributors
 
-- Austin Ziegler created minitar, based on work originally written by Mauricio
+- Austin Ziegler created Minitar, based on work originally written by Mauricio
   Fernández for rpa-base.
 
-Thanks to everyone who has contributed to minitar:
+Thanks to everyone who has contributed to Minitar:
 
 - Akinori MUSHA (knu)
 - Antoine Toulme

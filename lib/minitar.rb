@@ -6,7 +6,7 @@ require "rbconfig/sizeof"
 
 # ## Synopsis
 #
-# Using minitar is easy. The simplest case is:
+# Using Minitar is easy. The simplest case is:
 #
 # ```ruby
 # require 'zlib'
@@ -69,7 +69,7 @@ class Minitar
   # platform (for example, a name containing `:` on Windows, which may address an NTFS
   # alternate data stream).
   UnsafeFileNameError = Class.new(Error)
-  # The exception raised when a file contains an invalid Posix header.
+  # The exception raised when a file contains an invalid POSIX header.
   InvalidTarStream = Class.new(Error)
 end
 
@@ -185,7 +185,7 @@ class << Minitar
   #
   # - `:current`: The current total number of bytes read in the `entry`.
   # - `:currinc`: The current number of bytes read in this read cycle.
-  # - `:name`: The filename packed into the tarchive.
+  # - `:name`: The filename packed into the tar archive.
   # - `:mode`: The mode to be applied.
   # - `:uid`: The user owner of the file, `nil` on Windows.
   # - `:gid`: The group owner of the file, `nil` on Windows.
@@ -240,7 +240,7 @@ class << Minitar
   # A convenience method to pack files specified by `src` into `dest`. If `src` is an
   # Array, then each file detailed therein will be packed into the resulting
   # Minitar::Output stream. If `recurse_dirs` is `true` (the default), then directories
-  # will be recursed.
+  # will be handled recursively.
   #
   # If `src` is not an Array, it will be treated as the source of Find.find; all files
   # matching will be packed.
