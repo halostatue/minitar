@@ -9,6 +9,7 @@
 Actionlint
 Akinori
 Biswas
+bsdtar
 Debashish
 Degenne
 Egor
