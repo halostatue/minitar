@@ -168,6 +168,10 @@ class Minitar::PosixHeader
   # metadata for the next file entry.
   def pax_header? = typeflag == "x"
 
+  # Returns `true` if the header is a PAX global extended header. Minitar reads and
+  # discards these; the attributes are not applied to following entries.
+  def global_pax_header? = typeflag == "g"
+
   # Sets the `name` to the `value` provided and clears `prefix`.
   #
   # Used by Minitar::Reader#each_entry to set the long name when processing GNU long

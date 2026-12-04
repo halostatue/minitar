@@ -230,13 +230,22 @@ class Minitar::Reader
 
         return if header.empty?
         header.long_name = long_name
-      elsif header.pax_header?
-        pax_header = Minitar::PaxHeader.from_stream(@io, header)
+      elsif header.pax_header? || header.global_pax_header?
+        pax_attributes = {}
 
-        header = Minitar::PosixHeader.from_stream(@io)
-        return if header.empty?
+        # Consecutive extended headers replace one another: only the last one applies to
+        # the next entry (matching GNU tar and `bsdtar` / `libarchive`). Global headers
+        # (`g`) are consumed and ignored.
+        while header.pax_header? || header.global_pax_header?
+          pax_header = Minitar::PaxHeader.from_stream(@io, header)
+          pax_attributes = pax_header.attributes if header.pax_header?
 
-        header.size = pax_header.size if pax_header.size
+          header = Minitar::PosixHeader.from_stream(@io)
+          return if header.empty?
+        end
+
+        pax_size = Minitar::PaxHeader.new(pax_attributes).size
+        header.size = pax_size if pax_size
       end
 
       entry = EntryStream.new(header, @io)
