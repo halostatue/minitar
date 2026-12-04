@@ -45,7 +45,86 @@ class TestPaxSupport < Minitest::Test
     assert_nil pax_header_without_size.size
   end
 
+  def test_global_pax_header_alone_is_skipped
+    assert_both_entries_read build_pax_tar([], file_size: 5)
+  end
+
+  def test_global_pax_header_before_extended_header_is_skipped
+    assert_both_entries_read build_pax_tar(["10 size=5\n"])
+  end
+
+  # The last extended header applies; the earlier one is discarded (GNU tar and bsdtar
+  # behave the same way).
+  def test_consecutive_extended_headers_last_one_applies
+    assert_both_entries_read build_pax_tar(["11 mtime=1\n", "10 size=5\n"], global: false)
+  end
+
+  def test_consecutive_extended_headers_last_one_applies_after_global_header
+    assert_both_entries_read build_pax_tar(["11 mtime=1\n", "10 size=5\n"])
+  end
+
+  # The size in the earlier extended header is discarded, so the entry is read as empty
+  # (its own header says 0) and the entry data is then parsed as a header.
+  def test_consecutive_extended_headers_earlier_size_is_not_merged
+    assert_earlier_size_discarded build_pax_tar(["10 size=5\n", "11 mtime=1\n"], global: false)
+  end
+
+  def test_consecutive_extended_headers_earlier_size_is_not_merged_after_global_header
+    assert_earlier_size_discarded build_pax_tar(["10 size=5\n", "11 mtime=1\n"])
+  end
+
   private
+
+  def assert_both_entries_read(tar_data)
+    entries = Minitar::Reader.open(StringIO.new(tar_data)) { |reader|
+      reader.map { |entry| [entry.name, entry.size, entry.read] }
+    }
+
+    assert_equal [["one.txt", 5, "hello"], ["two.txt", 3, "bye"]], entries
+  end
+
+  def assert_earlier_size_discarded(tar_data)
+    seen = []
+
+    assert_raises(Minitar::InvalidTarStream) do
+      Minitar::Reader.open(StringIO.new(tar_data)) { |reader|
+        reader.each { |entry| seen << [entry.name, entry.size] }
+      }
+    end
+
+    assert_equal [["one.txt", 0]], seen
+  end
+
+  # Builds a tar with two files, `one.txt` ("hello") and `two.txt` ("bye"). When
+  # +global+ is true, a global PAX header (`g`) comes first. One extended header (`x`)
+  # per element of +extended_records+ follows (consecutive `x` headers when there is
+  # more than one). The `one.txt` header declares +file_size+ (default 0), so unless it
+  # is given, its real size can only come from a `size` record.
+  def build_pax_tar(extended_records, global: true, file_size: 0)
+    global_records = "18 comment=global\n"
+
+    [
+      (if global
+         [
+           build_tar_global_pax_header("pax_global_header", "", global_records.bytesize),
+           pad_block(global_records)
+         ]
+       end),
+      extended_records.each_with_index.flat_map { |records, i|
+        [
+          build_tar_pax_header("PaxHeaders.0/#{i}", "", records.bytesize),
+          pad_block(records)
+        ]
+      },
+      build_tar_file_header("one.txt", "", 0o644, file_size),
+      pad_block("hello"),
+      build_tar_file_header("two.txt", "", 0o644, 3),
+      pad_block("bye"),
+      "\0" * 1024
+    ].flatten.compact.join
+  end
+
+  def pad_block(content) = content.ljust((content.bytesize / 512.0).ceil * 512, "\0")
 
   def read_tar_entries(tar_data)
     io = StringIO.new(tar_data)

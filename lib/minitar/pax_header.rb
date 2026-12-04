@@ -32,7 +32,9 @@ class Minitar::PaxHeader
     # Creates a new PaxHeader from a data `stream` and `posix_header`. Reads the PAX
     # content based on the size specified in the POSIX header.
     def from_stream(stream, posix_header)
-      raise ArgumentError, "Header must be a PAX header" unless posix_header.pax_header?
+      unless posix_header.pax_header? || posix_header.global_pax_header?
+        raise ArgumentError, "Header must be a PAX header"
+      end
 
       pax_block = (posix_header.size / BLOCK_SIZE.to_f).ceil * BLOCK_SIZE
       pax_content = stream.read(pax_block)
