@@ -15,9 +15,9 @@ lib/minitar/posix_header.rb
 lib/minitar/reader.rb
 lib/minitar/version.rb
 lib/minitar/writer.rb
-licenses/bsdl.txt
-licenses/dco.txt
-licenses/ruby.txt
+licences/bsdl.txt
+licences/dco.txt
+licences/ruby.txt
 test/fixtures/issue_46.tar.gz
 test/fixtures/issue_62.tar.gz
 test/fixtures/tar_input.tgz

@@ -29,8 +29,8 @@ class Minitar::PaxHeader
   attr_reader :attributes
 
   class << self
-    # Creates a new PaxHeader from a data stream and posix header. Reads the PAX content
-    # based on the size specified in the posix header.
+    # Creates a new PaxHeader from a data `stream` and `posix_header`. Reads the PAX
+    # content based on the size specified in the POSIX header.
     def from_stream(stream, posix_header)
       raise ArgumentError, "Header must be a PAX header" unless posix_header.pax_header?
 

@@ -1,7 +1,5 @@
 # Minitar Security Policy
 
-Minitar aims to be secure by default for the data _inside_ of a tar file.
-
 ## LLM-Generated Security Report Policy
 
 Absolutely no security reports will be accepted that have been generated
@@ -20,6 +18,8 @@ Alternatively, create a [private vulnerability report][advisory] with GitHub.
 
 ## Exclusions
 
+Minitar aims to be secure by default for the data _inside_ of a tar file.
+
 There are several classes of potential security issues that will **not** be
 accepted for Minitar, because any issues arising from these are a matter of
 the library being used incorrectly.
@@ -34,7 +34,7 @@ to the convenience classes `Minitar::Output` and `Minitar::Input`, which use
 object.
 
 Improper use of these convenience classes with arbitrary input filenames may
-leave your your software to the same class of vulnerability as reported for
+leave your software to the same class of vulnerability as reported for
 Net::FTP ([CVE-2017-17405][CVE-2017-17405]). If the input filename argument
 starts with the pipe character (`|`), the command following the pipe character
 is executed.
@@ -49,6 +49,6 @@ and `Minitar::Input` convenience classes, by providing IO-like objects instead
 of pathname-like objects as the source or destination of these classes.
 
 [CVE-2017-17405]: https://nvd.nist.gov/vuln/detail/CVE-2017-17405
-[advisory]: https://github.com/halostatue/diff-lcs/security/advisories/new
+[advisory]: https://github.com/halostatue/minitar/security/advisories/new
 [openuri]: https://sakurity.com/blog/2015/02/28/openuri.html
 [tidelift]: https://tidelift.com/security

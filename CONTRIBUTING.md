@@ -4,7 +4,7 @@ Contribution to Minitar is encouraged: bug reports, feature requests, or code
 contributions. New features should be proposed and discussed in an
 [issue][issues].
 
-Before contributing patches, please read the [Licence](./LICENCE.md).
+Before contributing patches, please read the [Licence](LICENCE.md).
 
 Minitar is governed under the [Contributor Covenant Code of Conduct][cccoc].
 
@@ -59,8 +59,10 @@ submitter and that the developer can attest to the
 [Developer Certificate of Origin][dco] for each pull request (see
 [LICENCE](LICENCE.md)).
 
-Any contribution (bug, feature request, or pull request) that uses undeclared
-AI output will be rejected.
+All contributions are subject to the [AI Usage Policy](AI_POLICY.md). All AI
+assistance must be disclosed, and AI tools are not authors: commits that
+credit an AI tool in a `Signed-off-by` or `Co-authored-by` trailer will be
+rejected.
 
 For an example of how this should be done, see [#151][pr-151] and its
 [associated commits][pr-151-commits].
@@ -89,7 +91,7 @@ required metadata trailers are:
   shorthand form (`feat!(scope)`) or `BREAKING CHANGE`.
 
 - `Signed-off-by`: this is required for all developers except me, as outlined
-  in the [Licence](./LICENCE.md#developer-certificate-of-origin).
+  in the [Licence](LICENCE.md#developer-certificate-of-origin).
 
 - `Fixes` or `Resolves`: If a change fixes one or more open [issues][issues],
   that issue must be included in the `Fixes` or `Resolves` trailer. Multiple
@@ -200,7 +202,7 @@ MIXED_FILENAME_SCENARIOS = {
 
 This will produce a tarball that looks like:
 
-```
+```text
 short.txt
 medium_length_filename_under_100_chars.txt
 dir1/medium_filename.js
@@ -296,7 +298,7 @@ There are five assertions:
   workspace tarball.
 
 [cbeams]: https://cbea.ms/git-commit/
-[cccoc]: ./CODE_OF_CONDUCT.md
+[cccoc]: CODE_OF_CONDUCT.md
 [conventional]: https://www.conventionalcommits.org/en/v1.0.0/
 [dco]: licences/dco.txt
 [hoe]: https://github.com/seattlerb/hoe

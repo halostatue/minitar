@@ -130,7 +130,7 @@ class Minitar::Input
       entry: entry
     }
 
-    # extract_entry is not vulnerable to prefix '/' vulnerabilities; check and reject
+    # `extract_entry` is not vulnerable to prefix '/' vulnerabilities; check and reject
     # relative path directories on both Windows and Unix-like systems. This is a hard
     # rejection by throwing exceptions. Future versions may permit relative paths as long
     # as the file does not leave `destdir`.
@@ -214,7 +214,7 @@ class Minitar::Input
     # make sure this hits the disc
     dir = IO.open(dirname, "rb")
     dir.fsync
-  rescue # ignore IOError if it's an unpatched (old) Ruby
+  rescue # ignore `IOError` if it's an old Ruby
     nil
   ensure
     dir&.close rescue nil # standard:disable Style/RescueModifier

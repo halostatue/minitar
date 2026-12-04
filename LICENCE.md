@@ -1,22 +1,14 @@
 # Licence
 
-<-- SPDX-License-Identifier: Ruby or BSD-2-clause -->
+<!-- SPDX-License-Identifier: Ruby or BSD-2-clause -->
 
-- Copyright 2004–2026 Austin Ziegler and other contributors.
-- Portions copyright 2004 Mauricio Julio Fernández Pradier.
+Minitar is copyright 2004–2026 Austin Ziegler and other contributors. Portions
+are copyright 2004 Mauricio Julio Fernández Pradier and is free software that
+may be redistributed and/or modified under the terms of
+[Ruby's licence](licences/ruby.txt) or the
+[Simplified BSD licence](licences/bsdl.txt).
 
-minitar is free software that may be redistributed and/or modified under the
-terms of Ruby’s licence or the Simplified BSD licence.
-
-- SPDX License: [Ruby][ruby-license] OR [BSD-2-Clause][bsd-2-clause]
-
-### Simplified BSD Licence
-
-See the file [bsdl.txt](docs/bsdl.txt) in the main distribution.
-
-### Ruby's Licence
-
-See the file [ruby.txt](docs/ruby.txt) in the main distribution.
+- SPDX License: [Ruby][spdx-ruby] OR [BSD-2-Clause][spdx-bsd-2-clause]
 
 ## Developer Certificate of Origin
 
@@ -28,7 +20,9 @@ certification of the
 Such certification is provided by ensuring that a `Signed-off-by`
 [commit trailer][trailer] is present on every commit:
 
-    Signed-off-by: FirstName LastName <email@example.org>
+```text
+Signed-off-by: FirstName LastName <email@example.org>
+```
 
 The `Signed-off-by` trailer can be automatically added by git with the `-s` or
 `--signoff` option on `git commit`:
@@ -37,6 +31,6 @@ The `Signed-off-by` trailer can be automatically added by git with the `-s` or
 git commit --signoff
 ```
 
-[bsd-2-clause]: https://spdx.org/licenses/BSD-2-Clause.html
-[ruby-license]: https://spdx.org/licenses/Ruby.html
+[spdx-bsd-2-clause]: https://spdx.org/licenses/BSD-2-Clause.html
+[spdx-ruby]: https://spdx.org/licenses/Ruby.html
 [trailer]: https://git-scm.com/docs/git-interpret-trailers
